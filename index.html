@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eating Manners - Early 2</title>
+<style>
+:root{color-scheme:light;--paper:#fff;--ink:#17323a;--line:#1f6f78;--soft:#eaf5f4;--ok:#1d7a3a;--okbg:#e3f5e8;--no:#b3261e;--nobg:#fde8e6;--bg:#d9e7e6}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--paper:#14262b;--ink:#eaf5f4;--line:#6cc0c6;--soft:#1d353b;--ok:#8be0a4;--okbg:#173c27;--no:#ffb4ab;--nobg:#4a201d;--bg:#0c181b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Comic Sans MS","Chalkboard SE",sans-serif;font-size:18px}
+main{max-width:794px;margin:12px auto;background:var(--paper);border:6px double var(--line);border-radius:14px;padding:20px}
+.info{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
+label.f{font-size:15px}
+input[type=text],input[type=password],select{width:100%;font:inherit;padding:6px;border:2px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
+.logo{text-align:center;margin:14px 0 4px;font-size:20px;color:var(--line)}
+h1{text-align:center;margin:4px 0;font-size:30px}
+.slo{background:var(--soft);padding:8px 12px;border-radius:8px;font-size:15px}
+fieldset{border:2px solid var(--line);border-radius:10px;margin:14px 0;padding:8px 12px;break-inside:avoid}
+legend{font-weight:bold;padding:0 6px}
+.o{display:flex;gap:10px;align-items:center;padding:10px;margin:6px 0;border:2px solid transparent;border-radius:8px;background:var(--soft);cursor:pointer}
+.o input{width:22px;height:22px;flex:none}
+.o.right{border-color:var(--ok);background:var(--okbg)}
+.o.wrong{border-color:var(--no);background:var(--nobg)}
+.msg{margin:6px 0 2px;font-weight:bold;min-height:1.3em}
+button{font:inherit;padding:10px 18px;border:2px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer;margin:4px}
+.end{text-align:center}
+.page{text-align:right;font-size:14px}
+@media(max-width:520px){.info{grid-template-columns:1fr 1fr}.info label:first-child{grid-column:1/-1}}
+@media print{:root{color-scheme:light;--paper:#fff;--ink:#000;--line:#000;--soft:#fff;--bg:#fff}@page{size:A4;margin:10mm}body{font-size:14px}main{margin:0}.end button{display:none}.o{padding:3px;margin:2px 0}fieldset{margin:8px 0}}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{border:1px solid var(--line);padding:6px;text-align:left}
+@media print{.tabs,#smsg{display:none}}
+</style>
+</head>
+<body>
+<main>
+<div class="end tabs"><button type="button" id="tS">Student</button><button type="button" id="tT">Teacher</button></div>
+<section id="teacher" hidden>
+<h1>Teacher Panel</h1>
+<label class="f">Password<input type="password" id="pw"></label>
+<div class="end"><button type="button" id="load">Show results</button></div>
+<p class="msg" id="tmsg" aria-live="polite"></p>
+<div style="overflow-x:auto"><table id="table"></table></div>
+</section>
+<section id="student">
+<div class="info">
+<label class="f">Name<input type="text" id="name"></label>
+<label class="f">Class<select id="cls"><option value="">Select</option><option>Early 1</option><option selected>Early 2</option><option>Early 3</option></select></label>
+<label class="f">Section<select id="sec"><option value="">Select</option><option>A</option><option>B</option><option>C</option><option>D</option></select></label>
+</div>
+<div class="logo">Jaada Schools · Tarbiyah</div>
+<h1>My Eating Manners 🍽️</h1>
+<p class="slo"><b>SLO:</b> Students will be able to choose good eating manners.</p>
+<div id="quiz"></div>
+<p class="msg end" id="score" aria-live="polite"></p>
+<div class="end"><button type="button" id="send">Send to teacher</button><button type="button" id="again">Try again</button><button type="button" onclick="window.print()">Print</button></div>
+<p class="msg end" id="smsg" aria-live="polite"></p>
+<div class="page">Page 1</div>
+</section>
+</main>
+<script>
+// Each item: question, right answer, wrong answer
+const data=[
+["What do we say before eating?","🤲 Bismillah","😶 Nothing"],
+["Which hand do we eat with?","✋ Right hand","🤚 Left hand"],
+["What do we do before food?","🧼 Wash our hands","🧸 Play with dirty toys"],
+["How do we eat?","🪑 Sit and eat","🏃 Run and eat"],
+["From where do we eat?","🍚 From the side near us","↔️ From all over the plate"],
+["What do we do with food?","😊 Finish what we take","🗑️ Waste it"],
+["What do we say after eating?","💚 Alhamdulillah","👋 Bye bye"]];
+const quiz=document.getElementById('quiz'),score=document.getElementById('score');
+let done={};
+function build(){
+  document.getElementById('smsg').textContent='';
+  quiz.innerHTML='';score.textContent='';
+  done={};
+  data.forEach(([q,right,wrong],i)=>{
+    const box=document.createElement('fieldset');
+    box.innerHTML='<legend>'+(i+1)+'. '+q+'</legend>';
+    const msg=document.createElement('p');msg.className='msg';msg.setAttribute('aria-live','polite');
+    const opts=i%2?[wrong,right]:[right,wrong];
+    opts.forEach(text=>{
+      const l=document.createElement('label');l.className='o';
+      l.innerHTML='<input type="radio" name="q'+i+'"><span>'+text+'</span>';
+      l.firstChild.onchange=()=>{
+        box.querySelectorAll('.o').forEach(o=>o.classList.remove('right','wrong'));
+        const ok=text===right;
+        l.classList.add(ok?'right':'wrong');
+        msg.textContent=ok?'✅ Correct! Well done.':'❌ Wrong. The correct answer is: '+right;
+        msg.style.color=ok?'var(--ok)':'var(--no)';
+        if(!(i in done))done[i]=ok; // score counts the first try
+        if(Object.keys(done).length===data.length)
+          score.textContent='Your score: '+Object.values(done).filter(Boolean).length+' out of '+data.length+' ⭐';
+      };
+      box.appendChild(l);
+    });
+    box.appendChild(msg);quiz.appendChild(box);
+  });
+}
+// PASTE YOUR GOOGLE WEB APP LINK BETWEEN THE QUOTES
+const SHEET_URL="";
+const $=id=>document.getElementById(id);
+async function call(body){
+  if(!SHEET_URL)throw new Error('The Google Sheet link is not added yet.');
+  const r=await fetch(SHEET_URL,{method:'POST',body:JSON.stringify(body)}); // plain text body works with Apps Script
+  const d=await r.json();
+  if(!d.ok)throw new Error(d.error);
+  return d;
+}
+function show(teacher){$('teacher').hidden=!teacher;$('student').hidden=teacher;}
+$('tS').onclick=()=>show(false);
+$('tT').onclick=()=>show(true);
+$('send').onclick=async()=>{
+  const m=$('smsg'),name=$('name').value.trim(),cls=$('cls').value,section=$('sec').value;
+  if(!name||!cls||!section){m.textContent='Please fill in name, class and section.';return;}
+  const keys=Object.keys(done);
+  if(keys.length<data.length){m.textContent='Please answer all the questions.';return;}
+  $('send').disabled=true;m.textContent='Sending...';
+  try{
+    await call({action:'save',name,cls,section,score:keys.filter(k=>done[k]).length+' out of '+data.length,
+      wrong:keys.filter(k=>!done[k]).map(k=>Number(k)+1).join(', ')||'None'});
+    m.textContent='✅ Sent to your teacher.';
+  }catch(e){m.textContent='❌ Not sent. '+e.message;}
+  $('send').disabled=false;
+};
+$('load').onclick=async()=>{
+  const m=$('tmsg'),t=$('table');t.textContent='';m.textContent='Loading...';
+  try{
+    const d=await call({action:'list',password:$('pw').value});
+    d.rows.forEach(row=>{const tr=t.insertRow();row.forEach(v=>tr.insertCell().textContent=v);});
+    m.textContent=(d.rows.length-1)+' result(s)';
+  }catch(e){m.textContent='❌ '+e.message;}
+};
+$('again').onclick=build;
+build();
+</script>
+</body>
+</html>
